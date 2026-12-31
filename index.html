@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. පූර්ණ සංඛ්‍යා මත ගණිත කර්ම</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --primary: #5b2c83;
+      --primary-2: #2563eb;
+      --accent: #0ea5e9;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ef;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 28px 20px;
+      box-shadow: var(--shadow);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+    .meta { font-size: 0.95rem; opacity: 0.95; }
+
+    nav.tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px auto 0;
+      max-width: 1080px;
+      padding: 0 20px;
+    }
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main { max-width: 1080px; margin: 20px auto 48px; padding: 0 20px; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    h2 { margin: 0 0 12px; color: var(--primary); font-size: 1.35rem; }
+    h3 { margin: 16px 0 8px; color: var(--primary-2); font-size: 1.1rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .reveal-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .reveal-answer { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--ok); font-weight: 600; }
+    .reveal-card.open .reveal-answer { display: block; }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary-2);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn.secondary { background: #64748b; }
+    .btn.ok { background: var(--ok); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .line-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 8px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .tick {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .tick.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+    label { font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+    input[type="number"], select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .progress-wrap { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0 16px; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.25s; }
+
+    .options { display: grid; gap: 10px; margin: 14px 0; }
+    .opt-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--primary-2); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--ok); background: #dcfce7; }
+    .opt-btn.wrong { border-color: var(--bad); background: #fee2e2; }
+
+    .feedback { margin-top: 10px; font-weight: 700; }
+    .feedback.ok { color: var(--ok); }
+    .feedback.bad { color: var(--bad); }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="badge">Interactive Learning Website</div>
+      <h1>3. පූර්ණ සංඛ්‍යා මත ගණිත කර්ම</h1>
+      <div class="meta">
+        <strong>Created by:</strong> M.D.R.L.C. Jayauriya &nbsp;|&nbsp;
+        <strong>School:</strong> Ke/Dehi/Walagamba Maha Vidyalaya, Galapitamada
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="lesson">1. පාඩම (Lesson)</button>
+    <button class="tab-btn" data-tab="sim">2. ආකෘති සහ ක්‍රීඩා</button>
+    <button class="tab-btn" data-tab="quiz">3. ප්‍රශ්නාවලිය (20)</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LESSON -->
+    <section id="lesson" class="panel active">
+      <div class="card">
+        <h2>අධ්‍යයන අරමුණු</h2>
+        <p>මෙම පාඩම අධ්‍යයනය කිරීමෙන් ඔබට පහත හැකියාවන් ලැබේ:</p>
+        <ul>
+          <li>පූර්ණ සංඛ්‍යා එකතු කිරීමට,</li>
+          <li>පූර්ණ සංඛ්‍යාවකින් ඊට වඩා කුඩා පූර්ණ සංඛ්‍යාවක් අඩු කිරීමට,</li>
+          <li>පූර්ණ සංඛ්‍යා ගුණ කිරීමට සහ</li>
+          <li>පූර්ණ සංඛ්‍යාවක්, පූර්ණ සංඛ්‍යාවකින් බෙදීමට.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>මූලික සංකල්ප (Click-to-Reveal Cards)</h2>
+        <div class="grid-2">
+          <div class="reveal-card" onclick="this.classList.toggle('open')">
+            <strong>එකතු කිරීම (+)</strong>
+            <div class="reveal-answer">සමාන ලකුණු ඇති පූර්ණ සංඛ්‍යා එකතු කර එම ලකුණ තබන්න. විරුද්ධ ලකුණු නම් අගයන් අඩු කර විශාල නිරපේක්ෂ අගයේ ලකුණ තබන්න.</div>
+          </div>
+          <div class="reveal-card" onclick="this.classList.toggle('open')">
+            <strong>අඩු කිරීම (−)</strong>
+            <div class="reveal-answer">a − b = a + (−b) ලෙස සිතා සංඛ්‍යා රේඛාව මත වමට හෝ දකුණට ගමන් කරන්න.</div>
+          </div>
+          <div class="reveal-card" onclick="this.classList.toggle('open')">
+            <strong>ගුණ කිරීම (×)</strong>
+            <div class="reveal-answer">සමාන ලකුණු ගුණ කළ විට (+) ධන ලැබේ; විරුද්ධ ලකුණු ගුණ කළ විට (−) සෘණ ලැබේ.</div>
+          </div>
+          <div class="reveal-card" onclick="this.classList.toggle('open')">
+            <strong>බෙදීම (÷)</strong>
+            <div class="reveal-answer">සමාන ලකුණු බෙදූ විට (+); විරුද්ධ ලකුණු බෙදූ විට (−). ශුන්‍යයෙන් බෙදීම අර්ථ දක්වා නැත.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>සාරාංශය</h2>
+        <p>පූර්ණ සංඛ්‍යා (…, −3, −2, −1, 0, 1, 2, 3, …) මත එකතු කිරීම, අඩු කිරීම, ගුණ කිරීම සහ බෙදීම සිදු කරන විට ලකුණු නියම නිවැරදිව යෙදීම අත්‍යවශ්‍ය වේ.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULATIONS & GAMES -->
+    <section id="sim" class="panel">
+      <div class="card">
+        <h2>A. Simulation 1: සංඛ්‍යා රේඛා එකතු/අඩු කිරීම</h2>
+        <p>ආරම්භක පූර්ණ සංඛ්‍යාව සහ වෙනස වෙනස් කර ප්‍රතිඵලය බලන්න.</p>
+        <div class="controls">
+          <label>ආරම්භය: <input id="s1Start" type="number" value="-3" min="-10" max="10" /></label>
+          <label>ක්‍රියාව:
+            <select id="s1Op">
+              <option value="+">එකතු (+)</option>
+              <option value="-">අඩු (−)</option>
+            </select>
+          </label>
+          <label>අගය: <input id="s1Val" type="number" value="5" min="-10" max="10" /></label>
+          <button class="btn" onclick="runSim1()">ගණනය කරන්න</button>
+          <button class="btn secondary" onclick="resetSim1()">Reset</button>
+        </div>
+        <div id="s1Line" class="line-box"></div>
+        <div id="s1Out" class="feedback ok"></div>
+      </div>
+
+      <div class="card">
+        <h2>B. Simulation 2: ලකුණු නියම පරීක්ෂකය (× / ÷)</h2>
+        <div class="controls">
+          <label>1 වැනි ලකුණ:
+            <select id="s2A"><option value="+">+</option><option value="-">−</option></select>
+          </label>
+          <label>ගණිත කර්මය:
+            <select id="s2Op"><option value="×">ගුණ (×)</option><option value="÷">බෙදීම (÷)</option></select>
+          </label>
+          <label>2 වැනි ලකුණ:
+            <select id="s2B"><option value="+">+</option><option value="-">−</option></select>
+          </label>
+          <button class="btn" onclick="runSim2()">පරීක්ෂා කරන්න</button>
+          <button class="btn secondary" onclick="resetSim2()">Reset</button>
+        </div>
+        <div id="s2Out" class="feedback"></div>
+      </div>
+
+      <div class="card">
+        <h2>C. Game 1: ලකුණ වර්ගීකරණ ක්‍රීඩාව</h2>
+        <p id="g1Prompt"></p>
+        <div class="controls">
+          <button class="btn ok" onclick="answerG1('+')">ධන (+)</button>
+          <button class="btn" style="background:#b91c1c" onclick="answerG1('-')">සෘණ (−)</button>
+          <button class="btn secondary" onclick="resetG1()">Play Again</button>
+        </div>
+        <div id="g1Status" class="feedback"></div>
+      </div>
+
+      <div class="card">
+        <h2>D. Game 2: වේගවත් ගණනය (Beat the Clock)</h2>
+        <p id="g2Prompt"></p>
+        <div class="controls">
+          <input id="g2Input" type="number" placeholder="පිළිතුර" />
+          <button class="btn" onclick="submitG2()">Submit</button>
+          <button class="btn secondary" onclick="resetG2()">Restart</button>
+          <span id="g2Timer">කාලය: 30s</span>
+        </div>
+        <div id="g2Status" class="feedback"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUIZ -->
+    <section id="quiz" class="panel">
+      <div class="card">
+        <h2>පූර්ණ සංඛ්‍යා ප්‍රශ්නාවලිය (20)</h2>
+        <div id="qMeta">Question 1 of 20</div>
+        <div class="progress-wrap"><div id="qBar" class="progress-bar"></div></div>
+        <h3 id="qText"></h3>
+        <div id="qOptions" class="options"></div>
+        <div class="controls">
+          <button id="qSubmit" class="btn" onclick="submitQuiz()">Submit / Next</button>
+          <button class="btn secondary" onclick="restartQuiz()">Restart</button>
+        </div>
+        <div id="qFeedback" class="feedback"></div>
+        <div id="qReview"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Created by M.D.R.L.C. Jayauriya | Ke/Dehi/Walagamba Maha Vidyalaya, Galapitamada
+  </footer>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Simulation 1
+    function renderLine(active) {
+      const box = document.getElementById('s1Line');
+      box.innerHTML = '';
+      for (let i = -12; i <= 12; i++) {
+        const d = document.createElement('div');
+        d.className = 'tick' + (i === active ? ' active' : '');
+        d.textContent = i;
+        box.appendChild(d);
+      }
+    }
+    function runSim1() {
+      const a = Number(document.getElementById('s1Start').value || 0);
+      const op = document.getElementById('s1Op').value;
+      const b = Number(document.getElementById('s1Val').value || 0);
+      const res = op === '+' ? a + b : a - b;
+      const clamped = Math.max(-12, Math.min(12, res));
+      renderLine(clamped);
+      document.getElementById('s1Out').textContent = `(${a}) ${op} (${b}) = ${res}`;
+    }
+    function resetSim1() {
+      document.getElementById('s1Start').value = -3;
+      document.getElementById('s1Op').value = '+';
+      document.getElementById('s1Val').value = 5;
+      runSim1();
+    }
+    runSim1();
+
+    // Simulation 2
+    function runSim2() {
+      const a = document.getElementById('s2A').value;
+      const op = document.getElementById('s2Op').value;
+      const b = document.getElementById('s2B').value;
+      const sign = (a === b) ? '+' : '-';
+      const el = document.getElementById('s2Out');
+      el.className = 'feedback ok';
+      el.textContent = `(${a}) ${op} (${b}) → ප්‍රතිඵලයේ ලකුණ: ${sign}`;
+    }
+    function resetSim2() {
+      document.getElementById('s2A').value = '+';
+      document.getElementById('s2Op').value = '×';
+      document.getElementById('s2B').value = '+';
+      runSim2();
+    }
+    runSim2();
+
+    // Game 1
+    const g1Items = [
+      { expr: '(-4) × (-3)', ans: '+' },
+      { expr: '(-12) ÷ 4', ans: '-' },
+      { expr: '(-18) ÷ (-6)', ans: '+' },
+      { expr: '7 × (-2)', ans: '-' },
+      { expr: '(-5) + (-9)', ans: '-' },
+      { expr: '10 + 4', ans: '+' }
+    ];
+    let g1Idx = 0, g1Score = 0;
+    function renderG1() {
+      if (g1Idx >= g1Items.length) {
+        document.getElementById('g1Prompt').textContent = `ක්‍රීඩාව අවසන්! ලකුණු: ${g1Score}/${g1Items.length}`;
+        return;
+      }
+      document.getElementById('g1Prompt').textContent = `ප්‍රශ්නය ${g1Idx + 1}/${g1Items.length}: ${g1Items[g1Idx].expr} හි ලකුණ කුමක්ද?`;
+    }
+    function answerG1(choice) {
+      if (g1Idx >= g1Items.length) return;
+      const el = document.getElementById('g1Status');
+      if (choice === g1Items[g1Idx].ans) {
+        g1Score++;
+        el.className = 'feedback ok';
+        el.textContent = `නිවැරදියි! ලකුණු: ${g1Score}`;
+      } else {
+        el.className = 'feedback bad';
+        el.textContent = `වැරදියි. නිවැරදි ලකුණ ${g1Items[g1Idx].ans}`;
+      }
+      g1Idx++;
+      renderG1();
+    }
+    function resetG1() { g1Idx = 0; g1Score = 0; document.getElementById('g1Status').textContent = ''; renderG1(); }
+    renderG1();
+
+    // Game 2
+    let g2Score = 0, g2Time = 30, g2TimerId = null, g2Ans = 0;
+    function newG2Q() {
+      const a = Math.floor(Math.random() * 13) - 6;
+      const b = Math.floor(Math.random() * 9) - 4;
+      const mode = Math.random() < 0.5 ? '+' : '×';
+      g2Ans = mode === '+' ? a + b : a * b;
+      document.getElementById('g2Prompt').textContent = `ගණනය කරන්න: (${a}) ${mode} (${b})`;
+      document.getElementById('g2Input').value = '';
+    }
+    function submitG2() {
+      if (g2Time <= 0) return;
+      const val = Number(document.getElementById('g2Input').value);
+      const el = document.getElementById('g2Status');
+      if (val === g2Ans) {
+        g2Score++;
+        el.className = 'feedback ok';
+        el.textContent = `හරි! Score: ${g2Score}`;
+      } else {
+        el.className = 'feedback bad';
+        el.textContent = `වැරදියි (පිළිතුර ${g2Ans}). Score: ${g2Score}`;
+      }
+      newG2Q();
+    }
+    function resetG2() {
+      clearInterval(g2TimerId);
+      g2Score = 0; g2Time = 30;
+      document.getElementById('g2Status').textContent = '';
+      document.getElementById('g2Timer').textContent = `කාලය: ${g2Time}s`;
+      newG2Q();
+      g2TimerId = setInterval(() => {
+        g2Time--;
+        document.getElementById('g2Timer').textContent = `කාලය: ${g2Time}s`;
+        if (g2Time <= 0) {
+          clearInterval(g2TimerId);
+          document.getElementById('g2Prompt').textContent = `කාලය අවසන්! අවසන් ලකුණු: ${g2Score}`;
+        }
+      }, 1000);
+    }
+    resetG2();
+
+    // 20-Question Quiz
+    const bank = [
+      ['(-3) + (-5) =', ['-8', '8', '-2', '2'], '-8'],
+      ['7 + (-4) =', ['3', '-3', '11', '-11'], '3'],
+      ['(-9) + 6 =', ['-3', '3', '-15', '15'], '-3'],
+      ['5 - 8 =', ['-3', '3', '13', '-13'], '-3'],
+      ['(-4) - 6 =', ['-10', '10', '-2', '2'], '-10'],
+      ['3 - (-5) =', ['8', '-8', '-2', '2'], '8'],
+      ['(-6) - (-2) =', ['-4', '4', '-8', '8'], '-4'],
+      ['(-4) × 3 =', ['-12', '12', '-1', '1'], '-12'],
+      ['(-5) × (-6) =', ['30', '-30', '11', '-11'], '30'],
+      ['8 × (-2) =', ['-16', '16', '-6', '6'], '-16'],
+      ['(-12) ÷ 3 =', ['-4', '4', '-9', '9'], '-4'],
+      ['(-20) ÷ (-4) =', ['5', '-5', '16', '-16'], '5'],
+      ['18 ÷ (-6) =', ['-3', '3', '-12', '12'], '-3'],
+      ['0 × (-9) =', ['0', '-9', '9', '-1'], '0'],
+      ['(-1) × (-1) × (-1) =', ['-1', '1', '0', '-3'], '-1'],
+      ['2 - 9 =', ['-7', '7', '-11', '11'], '-7'],
+      ['(-15) + 15 =', ['0', '-30', '30', '1'], '0'],
+      ['(-24) ÷ 6 =', ['-4', '4', '-18', '18'], '-4'],
+      ['(-2) × 7 =', ['-14', '14', '-5', '5'], '-14'],
+      ['1 - 6 =', ['-5', '5', '-7', '7'], '-5']
+    ];
+    let qIdx = 0, selectedOpt = null, quizScore = 0, wrongList = [];
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderQuiz() {
+      const rev = document.getElementById('qReview');
+      rev.innerHTML = '';
+      if (qIdx >= bank.length) {
+        const pct = Math.round((quizScore / bank.length) * 100);
+        const msg = pct >= 80 ? 'Excellent!' : pct >= 50 ? 'Good job!' : 'Keep practising!';
+        document.getElementById('qMeta').textContent = 'Completed';
+        document.getElementById('qBar').style.width = '100%';
+        document.getElementById('qText').textContent = `${msg} — ${quizScore}/${bank.length} (${pct}%)`;
+        document.getElementById('qOptions').innerHTML = '';
+        document.getElementById('qSubmit').disabled = true;
+        if (wrongList.length) {
+          rev.innerHTML = '<h3>වැරදුණු ප්‍රශ්න සමාලෝචනය</h3><ul>' +
+            wrongList.map(w => `<li>${w.q} — ඔබේ පිළිතුර: ${w.pick} | නිවැරදි: ${w.ans}</li>`).join('') +
+            '</ul>';
+        }
+        return;
+      }
+      document.getElementById('qSubmit').disabled = false;
+      selectedOpt = null;
+      document.getElementById('qFeedback').textContent = '';
+      const [q, opts, ans] = bank[qIdx];
+      document.getElementById('qMeta').textContent = `Question ${qIdx + 1} of ${bank.length}`;
+      document.getElementById('qBar').style.width = `${(qIdx / bank.length) * 100}%`;
+      document.getElementById('qText').textContent = q;
+      const box = document.getElementById('qOptions');
+      box.innerHTML = '';
+      shuffle(opts).forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => {
+          box.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('selected'));
+          b.classList.add('selected');
+          selectedOpt = opt;
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function submitQuiz() {
+      if (qIdx >= bank.length || selectedOpt === null) return;
+      const [q, , ans] = bank[qIdx];
+      const fb = document.getElementById('qFeedback');
+      if (selectedOpt === ans) {
+        quizScore++;
+        fb.className = 'feedback ok';
+        fb.textContent = 'නිවැරදියි!';
+      } else {
+        wrongList.push({ q, pick: selectedOpt, ans });
+        fb.className = 'feedback bad';
+        fb.textContent = `වැරදියි. නිවැරදි පිළිතුර: ${ans}`;
+      }
+      qIdx++;
+      setTimeout(renderQuiz, 450);
+    }
+
+    function restartQuiz() { qIdx = 0; quizScore = 0; wrongList = []; renderQuiz(); }
+    renderQuiz();
+  </script>
+</body>
+</html>
